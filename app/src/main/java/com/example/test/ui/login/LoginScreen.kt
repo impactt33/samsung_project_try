@@ -22,12 +22,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun LoginScreen(
-    onLogin: () -> Unit
+    onLoginSuccess: () -> Unit,
+    viewModel: LoginViewModel = viewModel()
 ) {
-    var username by rememberSaveable { mutableStateOf("") }
+    val state = viewModel.uiState
 
     Column(
         modifier = Modifier
@@ -43,8 +45,8 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         OutlinedTextField(
-            value = username,
-            onValueChange = { username = it },
+            value = state.username,
+            onValueChange = viewModel::onUsernameChange, // <-----
             label = { Text("username") },
             modifier = Modifier.fillMaxWidth()
         )
@@ -52,10 +54,10 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         Button(
-            onClick = onLogin,
+            onClick = onLoginSuccess,
             modifier = Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(20)),
-            enabled = username.isNotBlank()
+            enabled = state.isLoginEnabled
         ) {
             Text("Log in")
         }

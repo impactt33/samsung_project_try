@@ -15,22 +15,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.test.data.model.Chat
+import com.example.test.ui.login.LoginViewModel
 
 @Composable
 fun ChatListScreen(
-    onChatClick: (String) -> Unit
+    onChatClick: (String) -> Unit,
+    viewModel: ChatListViewModel = viewModel()
 ) {
-    val chats = remember {
-        listOf(
-            Chat("1", "Oleg", "Hi!", "10:45"),
-            Chat("2", "Andrey", "Hi!", "12:34"),
-            Chat("3", "Kamilla", "Hi!", "11:23")
-        )
-    }
-
     LazyColumn {
-        items(chats) { chat ->
+        items(viewModel.chats) { chat ->
             ListItem(
                 headlineContent = { Text(chat.title) },
                 supportingContent = { Text(chat.lastMessage) },

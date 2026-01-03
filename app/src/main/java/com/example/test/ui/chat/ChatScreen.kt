@@ -1,6 +1,7 @@
 package com.example.test.ui.chat
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,30 +21,25 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.test.data.model.Message
 import com.example.test.ui.chat.components.MessageItem
 
 @Composable
-fun ChatScreen() {
-    var message by rememberSaveable { mutableStateOf("") }
-
-    val messages = remember {
-        mutableListOf(
-            Message("1", "Hello!", false),
-            Message("2", "Hi!", true),
-            Message("3", "Go s`ebemysa?", false)
-        )
-    }
+fun ChatScreen(
+    viewModel: ChatViewModel = viewModel()
+) {
+    var input by rememberSaveable { mutableStateOf("") }
 
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
         LazyColumn(
             modifier = Modifier
-                .weight(1f)
-                .padding(8.dp)
+                .weight(1f),
+            contentPadding = PaddingValues(8.dp) // <----
         ) {
-            items(messages) { msg ->
+            items(viewModel.messages) { msg ->
                 MessageItem(msg)
             }
         }
@@ -54,8 +50,8 @@ fun ChatScreen() {
                 .padding(8.dp)
         ) {
             OutlinedTextField(
-                value = message,
-                onValueChange = { message = it },
+                value = input,
+                onValueChange = { input = it },
                 modifier = Modifier.weight(1f),
                 placeholder = { Text("Messages") }
             )
@@ -64,15 +60,10 @@ fun ChatScreen() {
 
             Button(
                 onClick = {
-                    messages.add(
-                        Message(
-                            id = System.currentTimeMillis().toString(),
-                            text = message,
-                            isMine = true
-                        )
-                    )
+                    viewModel.sendMessage(input)
+                    input = ""
                 },
-                enabled = message.isNotBlank()
+                enabled = input.isNotBlank()
             ) {
                 Text("Sent")
             }
