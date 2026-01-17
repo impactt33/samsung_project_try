@@ -1,26 +1,49 @@
 package com.example.test.ui.chat
 
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import com.example.test.data.model.Message
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
-class ChatViewModel: ViewModel() {
-    private val _messages = mutableListOf(
-        Message("1", "Hello!", false),
-        Message("2", "Hi!", true),
-        Message("3", "Go s`ebemysa?", false)
+data class ChatState(
+    val userName: String = "",
+    val messages: List<Message> = emptyList()
+)
+
+class ChatViewModel(
+    private val chatId: String
+): ViewModel() {
+    private val _state = MutableStateFlow( // <------
+        ChatState(userName = "Oleg")
     )
+    val state = _state.asStateFlow() // <------
 
-    val messages: List<Message> = _messages
-
-    fun sendMessage(text: String) {
-        _messages.add(
-            Message(
-                id = System.currentTimeMillis().toString(),
-                text = text,
-                isMine = true
+    init {
+        loadChat()
+    }
+    private fun loadChat() {
+        _state.value = ChatState(
+            userName = "Kamilla",
+            messages = listOf(
+                Message("1", "Hello!", false),
+                Message("2", "Hi!", true)
             )
         )
+    }
+
+    fun sendMessage(text: String) {
+        val newMessage = Message(
+            id = System.currentTimeMillis().toString(),
+            text = text,
+            isMine = true
+        )
+
+        _state.update {
+            it.copy(
+                messages = it.messages + newMessage
+            )
+        }
     }
 }
