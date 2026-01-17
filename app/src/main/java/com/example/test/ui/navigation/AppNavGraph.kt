@@ -1,6 +1,7 @@
 package com.example.test.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -48,9 +49,10 @@ fun AppNavGraph() {
             )
         ) { backStackEntry ->
             val chatId = backStackEntry.arguments?.getString("chatId")!!
+            val context = LocalContext.current.applicationContext
 
             val viewModel: ChatViewModel = viewModel(
-                factory = ChatViewModelFactory(chatId)
+                factory = ChatViewModelFactory(context, chatId)
             )
 
             ChatScreen(
